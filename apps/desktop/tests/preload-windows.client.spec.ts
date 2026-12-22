@@ -17,11 +17,25 @@ afterEach(() => {
   send.mockClear()
 })
 
-it.each(['darwin', 'linux'] as const)('does not install Windows controls on %s', (platform) => {
+it.each(['darwin'] as const)('does not install caption controls on %s', (platform) => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue(platform)
   syncWindowsAppearance()
   expect(document.documentElement.hasAttribute('data-windows-titlebar')).toBe(false)
   expect(send).not.toHaveBeenCalled()
+})
+
+it('installs caption controls on Linux', () => {
+  vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
+  vi.spyOn(globalThis, 'getComputedStyle').mockImplementation(() => ({
+    backgroundColor: 'rgb(249, 250, 251)', color: 'rgb(15, 17, 21)',
+  }) as CSSStyleDeclaration)
+  const context = {
+    fillStyle: '', clearRect: vi.fn(), fillRect: vi.fn(),
+    getImageData: () => ({ data: new Uint8ClampedArray([249, 250, 251, 255]) }),
+  }
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as unknown as CanvasRenderingContext2D)
+  syncWindowsAppearance()
+  expect(document.documentElement.hasAttribute('data-windows-titlebar')).toBe(true)
 })
 
 it('synchronizes live language and palette changes and stops observing a closed document', async () => {

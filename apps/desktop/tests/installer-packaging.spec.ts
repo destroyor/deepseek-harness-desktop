@@ -27,6 +27,8 @@ describe('installer preparation preserves application dependencies', () => {
     expect(config.files).toContainEqual(expect.objectContaining({ to: 'dsh' }))
     expect(config.files).toContainEqual(expect.objectContaining({ to: 'dsh/node_modules' }))
     expect(config.extraResources).not.toContainEqual(expect.objectContaining({ to: 'dsh' }))
+    expect(config.extraResources).toContainEqual(expect.objectContaining({ to: 'tray-linux.png' }))
+    expect(config.extraResources).not.toContainEqual(expect.objectContaining({ to: 'tray.ico' }))
     expect(config.directories.output).toContain('linux-x64')
     expect(config.extraMetadata).not.toHaveProperty('dshMandatoryUpdatePolicy')
   })
@@ -100,7 +102,7 @@ describe('installer preparation preserves application dependencies', () => {
       const aboutIcon = config.extraResources.find(resource => resource.to === 'icon.png')
       expect(aboutIcon).toBeDefined()
       expect(readFileSync(aboutIcon!.from)).toEqual(readFileSync(new URL('../resources/icon-windows.png', import.meta.url)))
-      // Only the Windows package carries the tray bitmaps; macOS keeps the Dock.
+      // Only the Windows package carries the ICO; Linux ships the bitmap its panel property reads.
       const trayIcon = config.extraResources.find(resource => resource.to === 'tray.ico')
       if (platform === 'win32') {
         expect(readFileSync(trayIcon!.from)).toEqual(readFileSync(new URL('../resources/tray-windows.ico', import.meta.url)))
